@@ -44,71 +44,58 @@
       to { opacity: 1; transform: translateY(0); }
     }
     .msg-in { animation: msgSlide 0.2s cubic-bezier(0.2, 0.8, 0.2, 1) forwards; }
+    @keyframes ppBlink { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(0.1); } }
+    @keyframes ppFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+    .pp-eye { transform-box: fill-box; transform-origin: center; animation: ppBlink 4.2s infinite; }
+    .pp-float { animation: ppFloat 3.2s ease-in-out infinite; }
+    @media (prefers-reduced-motion: reduce) { .pp-eye, .pp-float { animation: none; } }
   </style>
 </head>
 <body class="flex justify-center bg-white">
 
   <div class="app-shell w-full max-w-md px-4 flex flex-col gap-2">
 
-    <!-- 미니멀 상단 헤더: 작대기 두 개(=) + PP 스마일 + 새 대화 / AI 두뇌 / 알림 -->
-    <header class="flex items-center justify-between shrink-0 py-1">
-      <div class="flex items-center gap-2 min-w-0">
-        <!-- 작대기 두 개(=) 사이드바 메뉴 -->
-        <button type="button" onclick="openHistoryDrawer()" aria-label="대화 기록 열기" class="w-9 h-9 rounded-full hover:bg-[#F5F5F7] active:bg-[#E5E5EA] flex items-center justify-center text-[#1C1C1E] transition shrink-0">
-          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+    <!-- 미니멀 상단 헤더 -->
+    <header class="flex items-center justify-between shrink-0 h-12">
+      <div class="w-20 flex items-center">
+        <button type="button" onclick="openHistoryDrawer()" aria-label="대화 기록 열기" class="w-10 h-10 rounded-full active:bg-[#F5F5F7] flex items-center justify-center text-[#1C1C1E] transition">
+          <svg class="w-[22px] h-[22px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
             <line x1="4" y1="9" x2="20" y2="9" />
             <line x1="4" y1="15" x2="20" y2="15" />
           </svg>
         </button>
-
-        <!-- PP 브랜드 스마일 아이콘 & 타이틀 -->
-        <div onclick="winkLogo()" class="flex items-center gap-2 cursor-pointer select-none">
-          <div class="w-7 h-7 rounded-full bg-[#1C1C1E] flex items-center justify-center shrink-0">
-            <svg id="ppLogoSvg" viewBox="0 0 64 64" class="w-4 h-4">
-              <circle cx="32" cy="32" r="23" fill="none" stroke="#FFFFFF" stroke-width="3.8"/>
-              <circle cx="24.5" cy="27.5" r="2.8" fill="#FFFFFF"/>
-              <circle cx="39.5" cy="27.5" r="2.8" fill="#FFFFFF"/>
-              <path d="M22.5 36.5 Q32 45.5 41.5 36.5" fill="none" stroke="#FFFFFF" stroke-width="3.8" stroke-linecap="round"/>
-            </svg>
-          </div>
-          <div class="flex items-baseline gap-1.5">
-            <span class="text-[19px] font-bold text-[#1C1C1E] tracking-tight">PP</span>
-            <span id="systemClock" class="text-[11px] font-medium text-[#8E8E93]">온라인</span>
-          </div>
-        </div>
       </div>
 
-      <!-- 우측 흑백 액션 버튼 -->
-      <div class="flex items-center gap-1.5 shrink-0">
-        <button type="button" onclick="startNewChat(true)" class="px-3 py-1.5 rounded-full bg-[#1C1C1E] text-white text-[12px] font-semibold active:scale-95 transition flex items-center gap-1">
-          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
-            <path d="M12 5v14M5 12h14"/>
+      <div class="flex items-center gap-2 select-none">
+        <div onclick="winkLogo()" class="w-7 h-7 rounded-full bg-[#1C1C1E] flex items-center justify-center cursor-pointer">
+          <svg id="ppLogoSvg" viewBox="0 0 64 64" class="w-4 h-4">
+            <circle cx="32" cy="32" r="23" fill="none" stroke="#FFFFFF" stroke-width="3.8"/>
+            <circle cx="24.5" cy="27.5" r="2.8" fill="#FFFFFF"/>
+            <circle cx="39.5" cy="27.5" r="2.8" fill="#FFFFFF"/>
+            <path d="M22.5 36.5 Q32 45.5 41.5 36.5" fill="none" stroke="#FFFFFF" stroke-width="3.8" stroke-linecap="round"/>
           </svg>
-          <span>새 대화</span>
+        </div>
+        <span class="text-[17px] font-semibold text-[#1C1C1E]">PP</span>
+        <button type="button" id="aiBrainHeaderBtn" onclick="openAiBrainSheet()" aria-label="AI 두뇌 연결 상태" class="w-6 h-6 flex items-center justify-center">
+          <span id="aiDot" class="w-2 h-2 rounded-full bg-[#D1D1D6]"></span>
         </button>
+      </div>
 
-        <button type="button" id="aiBrainHeaderBtn" onclick="openAiBrainSheet()" class="px-2.5 py-1.5 rounded-full bg-[#F5F5F7] border border-[#E5E5EA] text-[11.5px] font-semibold text-[#1C1C1E] active:scale-95 transition flex items-center gap-1.5">
-          <span>AI 두뇌</span>
+      <div class="w-20 flex items-center justify-end">
+        <button type="button" onclick="startNewChat(true)" aria-label="새 대화" class="w-10 h-10 rounded-full active:bg-[#F5F5F7] flex items-center justify-center text-[#1C1C1E] transition">
+          <svg class="w-[22px] h-[22px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 20h9"/>
+            <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/>
+          </svg>
         </button>
-
-        <button type="button" onclick="openNotifySheet()" aria-label="알림 설정" class="w-8 h-8 rounded-full bg-[#F5F5F7] border border-[#E5E5EA] text-[#1C1C1E] flex items-center justify-center active:scale-95 transition">
-          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
-            <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+        <button type="button" id="settingsBtn" onclick="toggleConsole()" aria-label="설정" class="w-10 h-10 rounded-full active:bg-[#F5F5F7] flex items-center justify-center text-[#1C1C1E] transition">
+          <svg class="w-[22px] h-[22px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <line x1="4" y1="7" x2="20" y2="7"/><circle cx="9" cy="7" r="2.2" fill="#FFFFFF"/>
+            <line x1="4" y1="17" x2="20" y2="17"/><circle cx="15" cy="17" r="2.2" fill="#FFFFFF"/>
           </svg>
         </button>
       </div>
     </header>
-
-    <!-- 슬림 모드 전환 바: AI 대화 | 학습 기억 · 도구 -->
-    <div class="flex items-center gap-1 border-b border-[#E5E5EA]/70 pb-1.5 shrink-0">
-      <button type="button" id="tab-chat" onclick="setTab('chat')" class="flex-1 py-1.5 rounded-xl bg-[#1C1C1E] text-white text-[12.5px] font-semibold transition">
-        AI 대화
-      </button>
-      <button type="button" id="tab-console" onclick="setTab('console')" class="flex-1 py-1.5 rounded-xl text-[#8E8E93] text-[12.5px] font-medium transition">
-        학습 기억 · 도구
-      </button>
-    </div>
 
     <!-- ==================== [탭 1: 화이트 & 블랙 AI 대화 화면] ==================== -->
     <section id="panel-chat" class="flex-1 flex flex-col min-h-0">
@@ -122,7 +109,7 @@
           <textarea
             id="userInput"
             rows="1"
-            placeholder="피피에게 물어보기..."
+            placeholder="메시지를 입력하세요"
             class="flex-1 bg-transparent py-1.5 text-[15px] text-[#1C1C1E] placeholder-[#8E8E93] focus:outline-none resize-none max-h-28 leading-snug min-w-0"
             oninput="autoResizeTextarea(this)"
             onkeydown="if(!event.isComposing && event.key==='Enter' && !event.shiftKey){ event.preventDefault(); sendMessage(); }"
@@ -138,6 +125,12 @@
 
     <!-- ==================== [탭 2: 자가 학습 기억소 & 실시간 도구] ==================== -->
     <section id="panel-console" class="hidden flex-1 flex-col gap-3.5 overflow-y-auto no-scrollbar py-2">
+
+      <div class="px-1 pt-1"><h1 class="text-[22px] font-bold text-[#1C1C1E]">설정</h1></div>
+      <div class="grid grid-cols-2 gap-2">
+        <button type="button" onclick="openAiBrainSheet()" class="py-3 rounded-2xl bg-[#1C1C1E] text-white text-[13px] font-semibold active:scale-95 transition">AI 두뇌 연결</button>
+        <button type="button" onclick="openNotifySheet()" class="py-3 rounded-2xl bg-white border border-[#E5E5EA] text-[#1C1C1E] text-[13px] font-semibold active:scale-95 transition">알림 권한</button>
+      </div>
 
       <!-- 자가 학습 장기 기억소 + 백업·복원 -->
       <div class="mono-surface rounded-3xl p-4 flex flex-col gap-3">
@@ -259,6 +252,16 @@
         <div id="consoleWeatherBody" class="bg-white rounded-2xl p-3.5 border border-[#E5E5EA] text-[13px] text-[#1C1C1E] leading-relaxed">
           날씨 데이터를 불러오는 중입니다...
         </div>
+      </div>
+
+      <!-- 자율성 단계 -->
+      <div class="mono-surface rounded-3xl p-4 flex flex-col gap-3">
+        <div>
+          <span class="text-[10.5px] font-bold text-[#6E6E73] uppercase tracking-wider">Autonomy</span>
+          <h2 class="text-[15.5px] font-bold text-[#1C1C1E]">피피 자율성 단계</h2>
+        </div>
+        <div id="autonomyOptions" class="flex flex-col gap-2"></div>
+        <p class="text-[11px] text-[#8E8E93] leading-snug">피피가 직접 전화를 걸거나 결제하는 기능은 없습니다. 예약은 대본과 통화 버튼까지만 준비해 드립니다.</p>
       </div>
 
       <!-- 타이머 알림 호출 -->
@@ -447,6 +450,7 @@
       tab: 'chat',
       geminiApiKey: '',
       geminiModel: 'gemini-3.5-flash-lite',
+      autonomy: 2,
       learnedFacts: [
         { id: 1, text: 'PP(Perfect Program)는 대화를 통해 스스로 학습하는 개인 AI 비서다.', time: '기본 지식' }
       ],
@@ -469,6 +473,161 @@
         if (!state.topicWeights || typeof state.topicWeights !== 'object') state.topicWeights = {};
       }
     } catch (e) {}
+
+    if (![1, 2, 3].includes(Number(state.autonomy))) state.autonomy = 2;
+    state.autonomy = Number(state.autonomy);
+
+    // ==================== 피피 캐릭터 (직접 만든 오리지널 마스코트) ====================
+    function getBigSmile(px = 88) {
+      return `
+        <div class="pp-float rounded-full bg-[#1C1C1E] flex items-center justify-center" style="width:${px}px;height:${px}px">
+          <svg viewBox="0 0 64 64" style="width:${Math.round(px * 0.58)}px;height:${Math.round(px * 0.58)}px" aria-hidden="true">
+            <circle cx="32" cy="32" r="23" fill="none" stroke="#FFFFFF" stroke-width="3.8"/>
+            <circle class="pp-eye" cx="24.5" cy="27.5" r="2.8" fill="#FFFFFF"/>
+            <circle class="pp-eye" cx="39.5" cy="27.5" r="2.8" fill="#FFFFFF"/>
+            <path d="M22.5 36.5 Q32 45.5 41.5 36.5" fill="none" stroke="#FFFFFF" stroke-width="3.8" stroke-linecap="round"/>
+          </svg>
+        </div>
+      `;
+    }
+
+    // ==================== 자율성 단계 ====================
+    const AUTONOMY_LEVELS = [
+      { lv: 1, name: '1단계 · 항상 먼저 물어보기', desc: '기억 저장, 알림 예약, 예약 준비를 모두 허락받고 진행합니다.' },
+      { lv: 2, name: '2단계 · 중요한 것만 물어보기', desc: '기억 저장과 알림은 알아서 하고, 예약·전화 준비는 허락받습니다.' },
+      { lv: 3, name: '3단계 · 알아서 준비하기', desc: '예약 카드까지 바로 준비합니다. 전화는 단계와 상관없이 항상 직접 걸어야 합니다.' }
+    ];
+
+    function setAutonomy(lv) {
+      state.autonomy = Number(lv);
+      save();
+      renderAutonomy();
+    }
+
+    function renderAutonomy() {
+      const box = document.getElementById('autonomyOptions');
+      if (!box) return;
+      box.innerHTML = AUTONOMY_LEVELS.map(o => {
+        const on = state.autonomy === o.lv;
+        return `<button type="button" onclick="setAutonomy(${o.lv})" class="text-left p-3 rounded-2xl border transition active:scale-98 ${on ? 'bg-[#1C1C1E] border-[#1C1C1E] text-white' : 'bg-white border-[#E5E5EA] text-[#1C1C1E]'}"><p class="text-[13px] font-bold">${o.name}</p><p class="text-[11.5px] mt-0.5 ${on ? 'text-white/70' : 'text-[#6E6E73]'}">${o.desc}</p></button>`;
+      }).join('');
+    }
+
+    // ==================== 허락이 필요한 행동 (기억 저장 · 알림 · 예약 준비) ====================
+    function scheduleTimerAlert(ms, content) {
+      setTimeout(() => { pushSystemAlert('PP · 예약 호출', content); }, ms);
+    }
+
+    function parseReserve(jsonText) {
+      try {
+        const o = JSON.parse(jsonText);
+        if (!o || typeof o !== 'object') return null;
+        const s = (v, n) => (typeof v === 'string' ? v.trim().slice(0, n) : '');
+        const d = {
+          kind: s(o.kind, 20),
+          place: s(o.place, 60),
+          phone: s(o.phone, 24),
+          when: s(o.when, 60),
+          people: s(o.people, 30),
+          script: s(o.script, 600)
+        };
+        if (!d.place && !d.script) return null;
+        return d;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    // Gemini 결과를 자율성 단계에 맞춰 즉시 실행할 것과 허락받을 것으로 나눈다
+    function buildAiOutcome(ai) {
+      let learned = null;
+      const actions = [];
+      if (ai.learnText) {
+        if (state.autonomy <= 1) actions.push({ type: 'learn', status: 'pending', text: ai.learnText });
+        else learned = addLearnedFact(ai.learnText);
+      }
+      if (ai.reserve) {
+        actions.push({ type: 'reserve', status: state.autonomy >= 3 ? 'approved' : 'pending', data: ai.reserve });
+      }
+      return { reply: ai.reply, learned, actions: actions.length ? actions : null };
+    }
+
+    function resolveAction(msgIdx, actIdx, approve) {
+      const msg = currentMessages[msgIdx];
+      const act = msg && Array.isArray(msg.actions) ? msg.actions[actIdx] : null;
+      if (!act || act.status !== 'pending') return;
+      if (!approve) {
+        act.status = 'cancelled';
+      } else if (act.type === 'timer') {
+        scheduleTimerAlert(act.ms, act.content);
+        act.status = 'done';
+      } else if (act.type === 'learn') {
+        const saved = addLearnedFact(act.text);
+        if (saved) msg.learned = saved;
+        act.status = 'done';
+      } else {
+        act.status = 'approved';
+      }
+      syncCurrentChatToHistory();
+      renderChat();
+    }
+
+    function copyScript(msgIdx, actIdx, btn) {
+      const act = currentMessages[msgIdx]?.actions?.[actIdx];
+      if (!act || !act.data) return;
+      navigator.clipboard?.writeText(act.data.script || '');
+      const orig = btn.innerHTML;
+      btn.innerHTML = '복사됨';
+      setTimeout(() => { btn.innerHTML = orig; }, 1300);
+    }
+
+    function renderActions(m, idx) {
+      if (!Array.isArray(m.actions) || m.actions.length === 0) return '';
+      const statusText = { done: '완료됨', cancelled: '취소됨', expired: '지난 요청' };
+      const btns = (ai) => `
+        <div class="flex gap-2 mt-2">
+          <button type="button" onclick="resolveAction(${idx}, ${ai}, true)" class="px-3.5 py-1.5 rounded-full bg-[#1C1C1E] text-white text-[12px] font-semibold active:scale-95 transition">허락</button>
+          <button type="button" onclick="resolveAction(${idx}, ${ai}, false)" class="px-3.5 py-1.5 rounded-full bg-white border border-[#E5E5EA] text-[#1C1C1E] text-[12px] font-semibold active:scale-95 transition">취소</button>
+        </div>`;
+
+      return m.actions.map((a, ai) => {
+        const shell = (inner) => `<div class="w-full mt-2 p-3.5 rounded-2xl bg-[#F5F5F7] border border-[#E5E5EA] text-[13px] text-[#1C1C1E] leading-relaxed">${inner}</div>`;
+
+        if (a.type === 'timer' || a.type === 'learn') {
+          const title = a.type === 'timer'
+            ? `알림 예약: ${escapeHtml(a.label)} 뒤 "${escapeHtml(a.content)}"`
+            : `기억 저장: ${escapeHtml(a.text)}`;
+          if (a.status === 'pending') return shell(`<p class="font-semibold">${title}</p>${btns(ai)}`);
+          return shell(`<p class="font-semibold">${title}</p><p class="text-[12px] text-[#8E8E93] mt-0.5">${statusText[a.status] || ''}</p>`);
+        }
+
+        if (a.type === 'reserve') {
+          const d = a.data || {};
+          const rows = [
+            ['종류', d.kind], ['장소', d.place], ['일시', d.when], ['인원', d.people], ['연락처', d.phone]
+          ].filter(r => r[1]).map(r => `<div class="flex gap-2"><span class="text-[#8E8E93] w-10 shrink-0">${r[0]}</span><span class="flex-1 break-words">${escapeHtml(r[1])}</span></div>`).join('');
+          const head = `<p class="font-bold mb-1">예약 준비 카드</p>${rows}`;
+
+          if (a.status === 'pending') return shell(`${head}<p class="text-[12px] text-[#6E6E73] mt-2">이 내용으로 통화 준비를 진행할까요?</p>${btns(ai)}`);
+          if (a.status === 'cancelled' || a.status === 'expired') return shell(`${head}<p class="text-[12px] text-[#8E8E93] mt-1">${statusText[a.status]}</p>`);
+
+          const phone = String(d.phone || '').trim();
+          const phoneOk = /^[0-9+\-\s()]{7,20}$/.test(phone);
+          const telHref = 'tel:' + phone.replace(/[^0-9+]/g, '');
+          const scriptBlock = d.script
+            ? `<div class="mt-2 p-2.5 rounded-xl bg-white border border-[#E5E5EA] text-[12.5px] whitespace-pre-line">${escapeHtml(d.script)}</div>`
+            : '';
+          const callBtn = phoneOk
+            ? `<a href="${telHref}" class="px-3.5 py-1.5 rounded-full bg-[#1C1C1E] text-white text-[12px] font-semibold active:scale-95 transition">전화 걸기</a>`
+            : `<span class="text-[12px] text-[#8E8E93] self-center">전화번호를 알려주시면 통화 버튼을 만들어 드려요</span>`;
+          const copyBtn = d.script
+            ? `<button type="button" onclick="copyScript(${idx}, ${ai}, this)" class="px-3.5 py-1.5 rounded-full bg-white border border-[#E5E5EA] text-[#1C1C1E] text-[12px] font-semibold active:scale-95 transition">대본 복사</button>`
+            : '';
+          return shell(`${head}${scriptBlock}<div class="flex flex-wrap gap-2 mt-2">${callBtn}${copyBtn}</div><p class="text-[11px] text-[#8E8E93] mt-2">피피는 직접 전화를 걸 수 없어요. 통화는 직접 하시고, 대본은 참고용입니다.</p>`);
+        }
+        return '';
+      }).join('');
+    }
 
     function getSmileySvg(sizeClass = 'w-4 h-4', strokeWidth = '3.8') {
       return `
@@ -687,7 +846,12 @@
       if (!target) return;
 
       currentChatId = target.id;
-      currentMessages = [...target.messages];
+      // 지난 대화에 남은 허락 대기 요청은 만료 처리
+      currentMessages = target.messages.map(m => (
+        Array.isArray(m.actions)
+          ? { ...m, actions: m.actions.map(a => (a.status === 'pending' ? { ...a, status: 'expired' } : a)) }
+          : m
+      ));
       closeHistoryDrawer();
       setTab('chat');
       renderChat();
@@ -759,11 +923,11 @@
     // ==================== 상태 표시 및 시계 ====================
     function updateBrainStatusUI() {
       const connected = Boolean(state.geminiApiKey && state.geminiApiKey.trim().length > 10);
-      const headerBtn = document.getElementById('aiBrainHeaderBtn');
-      if (headerBtn) {
-        headerBtn.innerHTML = connected
-          ? `<span class="w-1.5 h-1.5 rounded-full bg-[#34C759]"></span><span>AI 연결됨</span>`
-          : `<span>AI 두뇌</span>`;
+      const dot = document.getElementById('aiDot');
+      if (dot) {
+        dot.className = 'w-2 h-2 rounded-full ' + (connected ? 'bg-[#34C759]' : 'bg-[#D1D1D6]');
+        const btn = document.getElementById('aiBrainHeaderBtn');
+        if (btn) btn.title = connected ? 'AI 연결됨' : 'AI 두뇌를 연결하세요';
       }
 
       const sumTitle = document.getElementById('brainSummaryTitle');
@@ -783,7 +947,8 @@
       const m = now.getMonth() + 1;
       const d = now.getDate();
       const day = DAY_NAMES[now.getDay()];
-      document.getElementById('systemClock').textContent = `${m}월 ${d}일 (${day})`;
+      const clockEl = document.getElementById('systemClock');
+      if (clockEl) clockEl.textContent = `${m}월 ${d}일 (${day})`;
     }
     updateClock();
     setInterval(updateClock, 30000);
@@ -1035,7 +1200,9 @@
         '1. 모든 답변은 반드시 한국어로만 작성하세요. 영어 내부 메모(Check constraints 등)나 추론 과정은 절대 출력하지 마세요.',
         '2. 사용자의 발화에서 새로운 개인 정보, 여행 계획, 취향, 습관, 가족/일정, 목표, 혹은 가르쳐 준 지식이 발견되면 한국어 답변을 모두 작성한 뒤 맨 마지막 줄에 다음 태그 1줄만 추가하세요:',
         '[[LEARN: 한국어 한 문장으로 요약된 기억 내용]]',
-        '3. 단순 인사나 날씨·환율 질문처럼 새로 기억할 개인 정보가 없는 일반 대화에는 [[LEARN: ...]] 태그를 붙이지 마세요.'
+        '3. 단순 인사나 날씨·환율 질문처럼 새로 기억할 개인 정보가 없는 일반 대화에는 [[LEARN: ...]] 태그를 붙이지 마세요.',
+        '4. 사용자가 식당·병원·미용실 등의 예약이나 전화 대행을 요청하면, 장소·날짜와 시간·인원·요청사항 중 모르는 것을 먼저 짧게 물어보세요. 정보가 충분하면 답변 마지막 줄에 한 줄짜리 태그를 추가하세요: [[RESERVE: {"kind":"식당","place":"가게 이름","phone":"사용자가 알려준 번호만","when":"날짜와 시간","people":"인원","script":"전화로 말할 대본 2~4문장"}]]',
+        '5. phone에는 사용자가 직접 알려준 전화번호만 넣고, 모르면 빈 문자열로 두세요. 번호를 절대 지어내지 마세요. 피피는 직접 전화를 걸 수 없으며, 사용자가 직접 통화하고 대본은 참고용이라고 안내하세요.'
       ].join('\n');
 
       const preferred = state.geminiModel || 'gemini-3.5-flash-lite';
@@ -1067,14 +1234,23 @@
             continue;
           }
 
-          let learnedItem = null;
+          let learnText = null;
           const learnMatch = rawReply.match(/\[\[LEARN:\s*(.+?)\s*\]\]/);
           if (learnMatch) {
-            learnedItem = addLearnedFact(learnMatch[1]);
+            learnText = learnMatch[1];
             rawReply = rawReply.replace(/\[\[LEARN:\s*.+?\s*\]\]/g, '').trim();
           }
+
+          let reserve = null;
+          const reserveMatch = rawReply.match(/\[\[RESERVE:\s*([\s\S]*?)\s*\]\]/);
+          if (reserveMatch) {
+            reserve = parseReserve(reserveMatch[1]);
+            rawReply = rawReply.replace(/\[\[RESERVE:[\s\S]*?\]\]/g, '').trim();
+          }
+
+          if (!rawReply && reserve) rawReply = '예약 준비 카드를 만들었어요. 내용을 확인해 주세요.';
           if (rawReply) {
-            return { reply: rawReply, learnedItem };
+            return { reply: rawReply, learnText, reserve };
           }
         } catch (e) {
           lastGeminiError = '네트워크 오류로 AI 서버에 연결하지 못했습니다.';
@@ -1254,22 +1430,18 @@
         chat: document.getElementById('panel-chat'),
         console: document.getElementById('panel-console')
       };
-      const tabs = {
-        chat: document.getElementById('tab-chat'),
-        console: document.getElementById('tab-console')
-      };
-
       Object.keys(panels).forEach(key => {
         if (key === state.tab) {
           panels[key].classList.remove('hidden');
           panels[key].classList.add('flex');
-          tabs[key].className = 'flex-1 py-1.5 rounded-xl bg-[#1C1C1E] text-white text-[12.5px] font-semibold transition';
         } else {
           panels[key].classList.add('hidden');
           panels[key].classList.remove('flex');
-          tabs[key].className = 'flex-1 py-1.5 rounded-xl text-[#8E8E93] text-[12.5px] font-medium transition';
         }
       });
+
+      const gear = document.getElementById('settingsBtn');
+      if (gear) gear.classList.toggle('bg-[#F5F5F7]', state.tab === 'console');
 
       if (state.tab === 'console') {
         renderConsole();
@@ -1278,6 +1450,10 @@
       } else {
         renderChat();
       }
+    }
+
+    function toggleConsole() {
+      setTab(state.tab === 'console' ? 'chat' : 'console');
     }
 
     // ==================== 알림 ====================
@@ -1335,9 +1511,15 @@
         let content = (timerMatch[3] || '').replace(/(라고|이라고)?\s*(알림|푸시|알려|보내|호출).*$/, '').trim();
         if (!content) content = '예약하신 시간이 되었습니다.';
 
-        setTimeout(() => {
-          pushSystemAlert('PP · 예약 호출', content);
-        }, ms);
+        if (state.autonomy <= 1) {
+          return {
+            reply: `**${amount}${unit} 뒤**에 **"${content}"** 알림을 예약할까요? 아래에서 허락해 주세요.`,
+            learned: null,
+            actions: [{ type: 'timer', status: 'pending', ms, content, label: `${amount}${unit}` }]
+          };
+        }
+
+        scheduleTimerAlert(ms, content);
 
         const learned = addLearnedFact(`알림 예약 기록: ${content}`);
         return {
@@ -1355,7 +1537,7 @@
         updateTopicWeights(text);
         const aiResult = await callGeminiBrain(text);
         if (aiResult && aiResult.reply) {
-          return { reply: aiResult.reply, learned: aiResult.learnedItem };
+          return buildAiOutcome(aiResult);
         }
         aiErrorNote = `⚠️ AI 두뇌 연결 오류: ${lastGeminiError || '알 수 없는 오류'}`;
       }
@@ -1533,7 +1715,7 @@
       const resObj = await generateSmartResponse(raw);
       document.getElementById('ppThinkingBubble')?.remove();
 
-      currentMessages.push({ sender: 'pp', text: resObj.reply.trim(), learned: resObj.learned });
+      currentMessages.push({ sender: 'pp', text: resObj.reply.trim(), learned: resObj.learned, actions: resObj.actions || null });
       syncCurrentChatToHistory();
       renderChat();
     }
@@ -1542,36 +1724,10 @@
       const box = document.getElementById('chatStream');
 
       if (currentMessages.length === 0) {
-        const recentMemory = state.learnedFacts[0]?.text;
         box.innerHTML = `
-          <div class="flex-1 flex flex-col justify-between py-4 px-1 msg-in">
-            <div class="mt-4">
-              <div class="w-12 h-12 rounded-2xl bg-[#1C1C1E] flex items-center justify-center mb-4">
-                ${getSmileySvg('w-7 h-7', '3.6')}
-              </div>
-              <h2 class="text-[26px] font-bold leading-tight text-[#1C1C1E]">안녕하세요, 피피입니다</h2>
-              <p class="text-[15px] text-[#6E6E73] mt-1.5 leading-relaxed">오늘 어떤 도움이 필요하신가요?</p>
-              ${recentMemory ? `<div class="mt-4 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#F5F5F7] border border-[#E5E5EA] text-[11.5px] text-[#1C1C1E] max-w-full"><span class="font-bold shrink-0">기억 중</span><span class="text-[#6E6E73] truncate">${escapeHtml(recentMemory)}</span></div>` : ''}
-            </div>
-
-            <div class="grid grid-cols-2 gap-2.5 mt-6">
-              <button type="button" onclick="quickAsk('오늘 날씨 자세히 알려줘')" class="text-left p-3.5 rounded-2xl bg-[#F5F5F7] hover:bg-[#EBEBF0] border border-[#E5E5EA] active:scale-98 transition flex flex-col justify-between min-h-[82px]">
-                <span class="text-[13.5px] font-semibold text-[#1C1C1E]">오늘 날씨 브리핑</span>
-                <span class="text-[11.5px] text-[#6E6E73]">현재 기온과 주간 예보</span>
-              </button>
-              <button type="button" onclick="quickAsk('주요 환율 전체 알려줘')" class="text-left p-3.5 rounded-2xl bg-[#F5F5F7] hover:bg-[#EBEBF0] border border-[#E5E5EA] active:scale-98 transition flex flex-col justify-between min-h-[82px]">
-                <span class="text-[13.5px] font-semibold text-[#1C1C1E]">실시간 환율 조회</span>
-                <span class="text-[11.5px] text-[#6E6E73]">달러 · 유로 · 엔화 시세</span>
-              </button>
-              <button type="button" onclick="quickAsk('너가 지금까지 나에 대해 학습한 거 알려줘')" class="text-left p-3.5 rounded-2xl bg-[#F5F5F7] hover:bg-[#EBEBF0] border border-[#E5E5EA] active:scale-98 transition flex flex-col justify-between min-h-[82px]">
-                <span class="text-[13.5px] font-semibold text-[#1C1C1E]">학습된 기억 보기</span>
-                <span class="text-[11.5px] text-[#6E6E73]">피피가 배운 나의 취향</span>
-              </button>
-              <button type="button" onclick="quickAsk('1분 뒤에 물 마시라고 알림 보내줘')" class="text-left p-3.5 rounded-2xl bg-[#F5F5F7] hover:bg-[#EBEBF0] border border-[#E5E5EA] active:scale-98 transition flex flex-col justify-between min-h-[82px]">
-                <span class="text-[13.5px] font-semibold text-[#1C1C1E]">1분 뒤 알림</span>
-                <span class="text-[11.5px] text-[#6E6E73]">타이머 알림 호출</span>
-              </button>
-            </div>
+          <div class="flex-1 flex flex-col items-center justify-center text-center px-4 msg-in">
+            ${getBigSmile(88)}
+            <h2 class="text-[22px] font-semibold text-[#1C1C1E] mt-6">무엇을 도와드릴까요?</h2>
           </div>
         `;
         return;
@@ -1596,6 +1752,7 @@
             <div class="flex-1 min-w-0 flex flex-col items-start">
               <div class="text-[15px] text-[#1C1C1E] leading-[1.68] break-words w-full">${formatRichMessage(m.text)}</div>
               ${learnedPill}
+              ${renderActions(m, idx)}
               <div class="flex items-center gap-2 mt-1.5">
                 <button type="button" onclick="copyText(${idx}, this)" class="px-2 py-1 rounded-full hover:bg-[#F5F5F7] text-[11px] text-[#8E8E93] transition flex items-center gap-1">
                   <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -1620,6 +1777,7 @@
 
     function renderConsole() {
       updateBrainStatusUI();
+      renderAutonomy();
       document.getElementById('learnedCountBadge').textContent = `${state.learnedFacts.length}건`;
 
       const topicsWrap = document.getElementById('topInterestsWrap');
